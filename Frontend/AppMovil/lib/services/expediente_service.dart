@@ -33,9 +33,9 @@ class ExpedienteService {
 
   static const _usuarioRoute = 'gateway/admin/usuario';
   static const _expedienteRoute = 'gateway/enrollment/expediente';
-  static const _provinciasRoute = 'gateway/enrollment/provincias';
-  static const _cantonesRoute = 'gateway/enrollment/cantones';
-  static const _distritosRoute = 'gateway/enrollment/distritos';
+  static const _provinciasRoute = 'gateway/location/provincias';
+  static const _cantonesRoute = 'gateway/location/cantones';
+  static const _distritosRoute = 'gateway/location/distritos';
   static const _bitacoraRoute = 'gateway/admin/bitacora';
 
   static String describeError(Object error) {

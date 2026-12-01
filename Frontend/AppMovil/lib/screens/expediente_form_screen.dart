@@ -62,27 +62,29 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
     super.dispose();
   }
 
-  AddressOption? _match(List<AddressOption> options, String current) {
-    final target = current.trim().toLowerCase();
-    if (target.isEmpty) {
+  bool _isEmptyId(String id) {
+    final value = id.trim();
+    return value.isEmpty || value == '00000000-0000-0000-0000-000000000000';
+  }
+
+  AddressOption? _match(List<AddressOption> options, String id) {
+    if (_isEmptyId(id)) {
       return null;
     }
+    final target = id.trim().toLowerCase();
     for (final option in options) {
-      if (option.value.toLowerCase() == target ||
-          option.label.toLowerCase() == target) {
+      if (option.value.toLowerCase() == target) {
         return option;
       }
     }
     return null;
   }
 
-  bool _sameAs(AddressOption? option, String current) {
+  bool _sameAs(AddressOption? option, String id) {
     if (option == null) {
-      return current.trim().isEmpty;
+      return _isEmptyId(id);
     }
-    final target = current.trim().toLowerCase();
-    return option.value.toLowerCase() == target ||
-        option.label.toLowerCase() == target;
+    return option.value.toLowerCase() == id.trim().toLowerCase();
   }
 
   Future<void> _loadInitialAddress() async {
@@ -93,19 +95,19 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
 
     try {
       final provincias = await widget.service.loadProvincias();
-      final provincia = _match(provincias, widget.record.province);
+      final provincia = _match(provincias, widget.record.provinceId);
       final cantones = provincia == null
           ? <AddressOption>[]
           : await widget.service.loadCantones(provincia.value);
       final canton = provincia == null
           ? null
-          : _match(cantones, widget.record.canton);
+          : _match(cantones, widget.record.cantonId);
       final distritos = (provincia == null || canton == null)
           ? <AddressOption>[]
           : await widget.service.loadDistritos(provincia.value, canton.value);
       final distrito = canton == null
           ? null
-          : _match(distritos, widget.record.district);
+          : _match(distritos, widget.record.districtId);
 
       if (!mounted) {
         return;
@@ -288,9 +290,9 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
       return true;
     }
 
-    return !_sameAs(_provincia, widget.record.province) ||
-        !_sameAs(_canton, widget.record.canton) ||
-        !_sameAs(_distrito, widget.record.district);
+    return !_sameAs(_provincia, widget.record.provinceId) ||
+        !_sameAs(_canton, widget.record.cantonId) ||
+        !_sameAs(_distrito, widget.record.districtId);
   }
 
   Future<void> _save() async {
@@ -340,9 +342,9 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
       final result = await widget.service.updateExpediente(
         previous: widget.record,
         phones: _currentPhones(),
-        province: provincia.value,
-        canton: canton.value,
-        district: distrito.value,
+        province: provincia,
+        canton: canton,
+        district: distrito,
         otherAddress: _otherAddressController.text.trim(),
       );
       if (!mounted) {

@@ -33,9 +33,7 @@ class ExpedienteService {
 
   static const _usuarioRoute = 'gateway/admin/usuario';
   static const _expedienteRoute = 'gateway/enrollment/expediente';
-  static const _provinciasRoute = 'gateway/location/provincias';
-  static const _cantonesRoute = 'gateway/location/cantones';
-  static const _distritosRoute = 'gateway/location/distritos';
+  static const _locationRoute = 'gateway/location';
   static const _bitacoraRoute = 'gateway/admin/bitacora';
 
   static String describeError(Object error) {
@@ -59,14 +57,10 @@ class ExpedienteService {
     final response = await _gatewayClient.getAuthenticated(
       '$_expedienteRoute/${profile.identification}',
     );
-    if (response.statusCode == 404) {
-      throw const GatewayException(
-        'No se encontro un expediente asociado a su cuenta',
-        statusCode: 404,
-      );
-    }
-    final record = ExpedienteRecord.fromJson(
-      _decodeObject(response, expectedStatusCode: 200),
+    final record = await _withAddressNames(
+      ExpedienteRecord.fromJson(
+        _decodeObject(response, expectedStatusCode: 200),
+      ),
     );
 
     final warning = await _registerAudit('El usuario consulta su expediente');
@@ -76,26 +70,27 @@ class ExpedienteService {
   Future<ExpedienteUpdateResult> updateExpediente({
     required ExpedienteRecord previous,
     required List<String> phones,
-    required String province,
-    required String canton,
-    required String district,
+    required AddressOption province,
+    required AddressOption canton,
+    required AddressOption district,
     required String otherAddress,
   }) async {
     final updated = previous.copyWith(
       phones: phones,
-      province: province,
-      canton: canton,
-      district: district,
+      provinceId: province.value,
+      cantonId: canton.value,
+      districtId: district.value,
       otherAddress: otherAddress,
+      provinceName: province.label,
+      cantonName: canton.label,
+      districtName: district.label,
     );
 
     final response = await _gatewayClient.putAuthenticated(
       '$_expedienteRoute/${previous.identification}',
-      body: jsonEncode(updated.toJson()),
+      body: jsonEncode(updated.toRequestJson()),
     );
-    if (response.statusCode != 200 &&
-        response.statusCode != 201 &&
-        response.statusCode != 204) {
+    if (response.statusCode != 200 && response.statusCode != 204) {
       throw GatewayException(
         _errorMessage(response),
         statusCode: response.statusCode,
@@ -104,34 +99,77 @@ class ExpedienteService {
 
     final warning = await _registerAudit(
       'Actualizacion de expediente - '
-      'Registro anterior: ${jsonEncode(previous.toJson())} - '
-      'Registro actual: ${jsonEncode(updated.toJson())}',
+      'Registro anterior: ${jsonEncode(previous.toRequestJson())} - '
+      'Registro actual: ${jsonEncode(updated.toRequestJson())}',
     );
     return ExpedienteUpdateResult(record: updated, auditWarning: warning);
   }
 
   Future<List<AddressOption>> loadProvincias() async {
-    final response = await _gatewayClient.getAuthenticated(_provinciasRoute);
-    return _decodeOptions(response);
+    final response = await _gatewayClient.getAuthenticated(
+      '$_locationRoute/provincias',
+      userIdHeader: UserIdHeader.usuarioGuid,
+    );
+    return _decodeOptions(response, 'provinciaID');
   }
 
-  Future<List<AddressOption>> loadCantones(String provincia) async {
+  Future<List<AddressOption>> loadCantones(String provinciaId) async {
     final response = await _gatewayClient.getAuthenticated(
-      _cantonesRoute,
-      queryParameters: {'provincia': provincia},
+      '$_locationRoute/cantones/$provinciaId',
+      userIdHeader: UserIdHeader.usuarioGuid,
     );
-    return _decodeOptions(response);
+    return _decodeOptions(response, 'cantonID');
   }
 
   Future<List<AddressOption>> loadDistritos(
-    String provincia,
-    String canton,
+    String provinciaId,
+    String cantonId,
   ) async {
     final response = await _gatewayClient.getAuthenticated(
-      _distritosRoute,
-      queryParameters: {'provincia': provincia, 'canton': canton},
+      '$_locationRoute/distritos/$provinciaId/$cantonId',
+      userIdHeader: UserIdHeader.usuarioGuid,
     );
-    return _decodeOptions(response);
+    return _decodeOptions(response, 'distritoID');
+  }
+
+  Future<ExpedienteRecord> _withAddressNames(ExpedienteRecord record) async {
+    try {
+      final provincias = await loadProvincias();
+      final provincia = _findOption(provincias, record.provinceId);
+      if (provincia == null) {
+        return record;
+      }
+
+      final cantones = await loadCantones(provincia.value);
+      final canton = _findOption(cantones, record.cantonId);
+      if (canton == null) {
+        return record.copyWith(provinceName: provincia.label);
+      }
+
+      final distritos = await loadDistritos(provincia.value, canton.value);
+      final distrito = _findOption(distritos, record.districtId);
+      return record.copyWith(
+        provinceName: provincia.label,
+        cantonName: canton.label,
+        districtName: distrito?.label ?? '',
+      );
+    } on SessionExpiredException {
+      rethrow;
+    } on GatewayException {
+      return record;
+    } on FormatException {
+      return record;
+    }
+  }
+
+  AddressOption? _findOption(List<AddressOption> options, String id) {
+    final target = id.trim().toLowerCase();
+    for (final option in options) {
+      if (option.value.toLowerCase() == target) {
+        return option;
+      }
+    }
+    return null;
   }
 
   Future<String?> _registerAudit(String description) async {
@@ -151,13 +189,23 @@ class ExpedienteService {
     }
   }
 
-  List<AddressOption> _decodeOptions(http.Response response) {
+  List<AddressOption> _decodeOptions(http.Response response, String idKey) {
     _ensureSuccessful(response, 200);
     final decoded = jsonDecode(response.body);
     if (decoded is! List<dynamic>) {
       throw const FormatException('El Gateway devolvio una lista invalida');
     }
-    final options = decoded.map(AddressOption.fromJson);
+
+    final options = <AddressOption>[];
+    for (final item in decoded) {
+      if (item is! Map<String, dynamic>) {
+        throw const FormatException('El Gateway devolvio un registro invalido');
+      }
+      if (item['estado'] == false) {
+        continue;
+      }
+      options.add(AddressOption.fromJson(item, idKey));
+    }
     return {for (final option in options) option.value: option}.values.toList();
   }
 
@@ -176,7 +224,7 @@ class ExpedienteService {
   void _ensureSuccessful(http.Response response, int expectedStatusCode) {
     if (response.statusCode != expectedStatusCode) {
       throw GatewayException(
-        'La consulta al Gateway fallo (HTTP ${response.statusCode})',
+        _errorMessage(response),
         statusCode: response.statusCode,
       );
     }
@@ -184,24 +232,14 @@ class ExpedienteService {
 
   String _errorMessage(http.Response response) {
     final fallback =
-        'No se pudo actualizar el expediente (HTTP ${response.statusCode})';
+        'La solicitud al Gateway fallo (HTTP ${response.statusCode})';
     try {
       final decoded = jsonDecode(response.body);
       if (decoded is Map<String, dynamic>) {
-        for (final key in [
-          'mensaje',
-          'Mensaje',
-          'message',
-          'detail',
-          'title',
-        ]) {
-          final value = decoded[key];
-          if (value is String && value.isNotEmpty) {
-            return value;
-          }
+        final message = decoded['mensaje'] ?? decoded['message'];
+        if (message is String && message.isNotEmpty) {
+          return message;
         }
-      } else if (decoded is String && decoded.isNotEmpty) {
-        return decoded;
       }
       return fallback;
     } on FormatException {

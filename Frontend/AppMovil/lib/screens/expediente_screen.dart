@@ -147,11 +147,10 @@ class _ExpedienteScreenState extends State<ExpedienteScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _InfoRow(label: 'Identificacion', value: record.identification),
-              if (record.identificationType.isNotEmpty)
-                _InfoRow(
-                  label: 'Tipo de identificacion',
-                  value: record.identificationType,
-                ),
+              _InfoRow(
+                label: 'Tipo de identificacion',
+                value: record.identificationType,
+              ),
               _InfoRow(label: 'Nombre completo', value: record.fullName),
               _InfoRow(label: 'Correo institucional', value: record.email),
               _InfoRow(
@@ -209,9 +208,9 @@ class _ExpedienteScreenState extends State<ExpedienteScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _InfoRow(label: 'Provincia', value: record.province),
-              _InfoRow(label: 'Canton', value: record.canton),
-              _InfoRow(label: 'Distrito', value: record.district),
+              _InfoRow(label: 'Provincia', value: record.provinceName),
+              _InfoRow(label: 'Canton', value: record.cantonName),
+              _InfoRow(label: 'Distrito', value: record.districtName),
               _InfoRow(label: 'Otras senas', value: record.otherAddress),
             ],
           ),

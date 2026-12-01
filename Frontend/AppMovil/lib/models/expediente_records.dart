@@ -4,25 +4,15 @@ class AddressOption {
   final String value;
   final String label;
 
-  factory AddressOption.fromJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
-      final label = _firstText(json, ['nombre', 'descripcion', 'name']);
-      final id = _firstText(json, [
-        'id',
-        'codigo',
-        'provinciaID',
-        'cantonID',
-        'distritoID',
-      ]);
-      if (label != null) {
-        return AddressOption(value: id ?? label, label: label);
-      }
-    } else if (json is String && json.trim().isNotEmpty) {
-      return AddressOption(value: json.trim(), label: json.trim());
+  factory AddressOption.fromJson(Map<String, dynamic> json, String idKey) {
+    final id = json[idKey];
+    final name = json['nombre'];
+    if (id is! String || id.isEmpty || name is! String || name.trim().isEmpty) {
+      throw const FormatException(
+        'El Gateway devolvio una opcion de direccion invalida',
+      );
     }
-    throw const FormatException(
-      'El Gateway devolvio una opcion de direccion invalida',
-    );
+    return AddressOption(value: id, label: name.trim());
   }
 }
 
@@ -33,12 +23,14 @@ class ExpedienteRecord {
     required this.email,
     required this.fullName,
     required this.birthDate,
-    required this.province,
-    required this.canton,
-    required this.district,
+    required this.provinceId,
+    required this.cantonId,
+    required this.districtId,
     required this.otherAddress,
     required this.phones,
-    required this.raw,
+    this.provinceName = '',
+    this.cantonName = '',
+    this.districtName = '',
   });
 
   final String identification;
@@ -46,54 +38,57 @@ class ExpedienteRecord {
   final String email;
   final String fullName;
   final String birthDate;
-  final String province;
-  final String canton;
-  final String district;
+  final String provinceId;
+  final String cantonId;
+  final String districtId;
   final String otherAddress;
   final List<String> phones;
-  final Map<String, dynamic> raw;
+  final String provinceName;
+  final String cantonName;
+  final String districtName;
 
   factory ExpedienteRecord.fromJson(Map<String, dynamic> json) {
-    final rawAddress = json['direccion'];
-    final address = rawAddress is Map<String, dynamic> ? rawAddress : json;
+    final address = json['direccion'];
+    if (address is! Map<String, dynamic>) {
+      throw const FormatException('El expediente no contiene la direccion');
+    }
 
-    final identification = _firstText(json, [
-      'identificacion',
-      'numeroIdentificacion',
-    ]);
-    if (identification == null) {
-      throw const FormatException(
-        'El expediente no contiene la identificacion',
-      );
+    final phones = <String>[];
+    final rawPhones = json['telefonos'];
+    if (rawPhones is List<dynamic>) {
+      for (final item in rawPhones) {
+        if (item is Map<String, dynamic>) {
+          final number = _text(item['numero']);
+          if (number.isNotEmpty) {
+            phones.add(number);
+          }
+        }
+      }
     }
 
     return ExpedienteRecord(
-      identification: identification,
-      identificationType:
-          _firstText(json, [
-            'tipoIdentificacion',
-            'tipoIdentificacionID',
-            'tipo',
-          ]) ??
-          '',
-      email: _firstText(json, ['email', 'correo']) ?? '',
-      fullName: _firstText(json, ['nombreCompleto', 'nombre']) ?? '',
-      birthDate: _firstText(json, ['fechaNacimiento']) ?? '',
-      province: _firstText(address, ['provincia']) ?? '',
-      canton: _firstText(address, ['canton']) ?? '',
-      district: _firstText(address, ['distrito']) ?? '',
-      otherAddress: _firstText(address, ['otrasSenas', 'senas']) ?? '',
-      phones: _parsePhones(json['telefonos'] ?? json['telefono']),
-      raw: json,
+      identification: _requiredString(json, 'identificacion'),
+      identificationType: _requiredString(json, 'tipoIdentificacion'),
+      email: _requiredString(json, 'email'),
+      fullName: _requiredString(json, 'nombreCompleto'),
+      birthDate: _requiredString(json, 'fechaNacimiento'),
+      provinceId: _requiredString(address, 'provinciaID'),
+      cantonId: _requiredString(address, 'cantonID'),
+      districtId: _requiredString(address, 'distritoID'),
+      otherAddress: _text(address['otrasSenas']),
+      phones: phones,
     );
   }
 
   ExpedienteRecord copyWith({
     List<String>? phones,
-    String? province,
-    String? canton,
-    String? district,
+    String? provinceId,
+    String? cantonId,
+    String? districtId,
     String? otherAddress,
+    String? provinceName,
+    String? cantonName,
+    String? districtName,
   }) {
     return ExpedienteRecord(
       identification: identification,
@@ -101,86 +96,49 @@ class ExpedienteRecord {
       email: email,
       fullName: fullName,
       birthDate: birthDate,
-      province: province ?? this.province,
-      canton: canton ?? this.canton,
-      district: district ?? this.district,
+      provinceId: provinceId ?? this.provinceId,
+      cantonId: cantonId ?? this.cantonId,
+      districtId: districtId ?? this.districtId,
       otherAddress: otherAddress ?? this.otherAddress,
       phones: phones ?? this.phones,
-      raw: raw,
+      provinceName: provinceName ?? this.provinceName,
+      cantonName: cantonName ?? this.cantonName,
+      districtName: districtName ?? this.districtName,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    final rawAddress = raw['direccion'];
-    if (rawAddress is Map<String, dynamic>) {
-      return {
-        ...raw,
-        'direccion': {
-          ...rawAddress,
-          'provincia': province,
-          'canton': canton,
-          'distrito': district,
-          'otrasSenas': otherAddress,
-        },
-        'telefonos': phones,
-      };
-    }
-
+  Map<String, dynamic> toRequestJson() {
     return {
-      ...raw,
-      'provincia': province,
-      'canton': canton,
-      'distrito': district,
+      'identificacion': identification,
+      'tipoIdentificacion': identificationType,
+      'email': email,
+      'nombreCompleto': fullName,
+      'fechaNacimiento': birthDate,
+      'provinciaID': provinceId,
+      'cantonID': cantonId,
+      'distritoID': districtId,
       'otrasSenas': otherAddress,
       'telefonos': phones,
     };
   }
 }
 
-List<String> _parsePhones(dynamic value) {
-  final phones = <String>[];
-
-  if (value is List<dynamic>) {
-    for (final item in value) {
-      final text = item is Map<String, dynamic>
-          ? _firstText(item, ['telefono', 'numero', 'numeroTelefono'])
-          : _textOf(item);
-      if (text != null) {
-        phones.add(text);
-      }
-    }
-  } else if (value is String) {
-    for (final part in value.split(RegExp(r'[,;]'))) {
-      final text = part.trim();
-      if (text.isNotEmpty) {
-        phones.add(text);
-      }
-    }
+String _requiredString(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value is! String || value.trim().isEmpty) {
+    throw FormatException(
+      'El expediente no contiene un valor valido para $key',
+    );
   }
-
-  return phones;
+  return value.trim();
 }
 
-String? _firstText(Map<String, dynamic> json, List<String> keys) {
-  for (final key in keys) {
-    final text = _textOf(json[key]);
-    if (text != null) {
-      return text;
-    }
-  }
-  return null;
-}
-
-String? _textOf(dynamic value) {
+String _text(dynamic value) {
   if (value is String) {
-    final text = value.trim();
-    return text.isEmpty ? null : text;
+    return value.trim();
   }
   if (value is num) {
     return value.toString();
   }
-  if (value is Map<String, dynamic>) {
-    return _firstText(value, ['nombre', 'descripcion', 'name']);
-  }
-  return null;
+  return '';
 }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/widgets/meta_u_logo.dart';
-import '../models/registros_curso.dart';
-import '../services/servicio_cursos.dart';
+import '../models/curso_records.dart';
+import '../services/cursos_service.dart';
 import '../widgets/page_header.dart';
-import 'pantalla_historial_academico.dart';
-import 'pantalla_notas_curso.dart';
+import 'historial_academico_screen.dart';
+import 'notas_curso_screen.dart';
 
 class CourseDetailScreen extends StatefulWidget {
   const CourseDetailScreen({

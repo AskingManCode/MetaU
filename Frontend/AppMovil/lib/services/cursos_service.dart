@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/auth_session.dart';
-import '../models/registros_curso.dart';
+import '../models/curso_records.dart';
 import '../models/dashboard_records.dart';
-import '../models/registros_notas.dart';
+import '../models/notas_records.dart';
 import 'gateway_client.dart';
 
 class CoursesLoadResult {

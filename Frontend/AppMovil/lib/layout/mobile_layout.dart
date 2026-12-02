@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../core/widgets/meta_u_logo.dart';
 import '../screens/home_screen.dart';
-import '../screens/pantalla_cursos.dart';
+import '../screens/cursos_screen.dart';
 import '../screens/enrollment_screen.dart';
 import '../screens/payments_screen.dart';
 import '../screens/profile_screen.dart';
 import '../services/dashboard_service.dart';
 import '../services/matricula_service.dart';
 import '../services/prematricula_service.dart';
-import '../services/servicio_cursos.dart';
+import '../services/cursos_service.dart';
 
 class MobileLayout extends StatefulWidget {
   const MobileLayout({
@@ -42,7 +42,7 @@ class _MobileLayoutState extends State<MobileLayout> {
         dashboardService: widget.dashboardService,
         onNavigate: _handleHomeNavigation,
       ),
-      const CoursesScreen(),
+      CoursesScreen(coursesService: widget.coursesService),
       EnrollmentScreen(
         initialTab: _enrollmentTab,
         prematriculaService: widget.prematriculaService,
@@ -50,7 +50,6 @@ class _MobileLayoutState extends State<MobileLayout> {
       ),
       const PaymentsScreen(),
       ProfileScreen(onLogout: widget.onLogout),
-      CoursesScreen(coursesService: widget.coursesService),
     ];
 
     return Scaffold(

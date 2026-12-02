@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/app_feedback.dart';
 import '../core/widgets/meta_u_logo.dart';
-import '../models/registros_notas.dart';
-import '../services/servicio_cursos.dart';
+import '../models/notas_records.dart';
+import '../services/cursos_service.dart';
 import '../widgets/message_card.dart';
 import '../widgets/page_header.dart';
 

@@ -12,6 +12,7 @@ import '../services/prematricula_service.dart';
 import '../services/matricula_service.dart';
 import 'login_screen.dart';
 import '../layout/mobile_layout.dart';
+import '../services/cursos_service.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({
@@ -187,6 +188,10 @@ class _AuthGateState extends State<AuthGate> {
         session: session,
       ),
       matriculaService: MatriculaService(
+        gatewayClient: widget.gatewayClient,
+        session: session,
+      ),
+      coursesService: CoursesService(
         gatewayClient: widget.gatewayClient,
         session: session,
       ),

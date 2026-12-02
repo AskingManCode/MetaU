@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/widgets/app_feedback.dart';
-import '../models/registros_curso.dart';
+import '../models/curso_records.dart';
 import '../models/dashboard_records.dart';
-import '../services/servicio_cursos.dart';
+import '../services/cursos_service.dart';
 import '../widgets/message_card.dart';
 import '../widgets/page_header.dart';
-import 'pantalla_detalle_curso.dart';
+import 'detalle_curso_screen.dart';
 import 'placeholder_screen.dart';
 
 class CoursesScreen extends StatefulWidget {

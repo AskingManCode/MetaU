@@ -254,10 +254,12 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
     });
   }
 
-  void _removePhone(int index) {
-    final controller = _phoneControllers[index];
+  void _removePhone(TextEditingController controller) {
+    if (!_phoneControllers.contains(controller)) {
+      return;
+    }
     setState(() {
-      _phoneControllers.removeAt(index);
+      _phoneControllers.remove(controller);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
   }
@@ -512,16 +514,16 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
                     children: [
                       const SectionTitle('Telefonos'),
                       const SizedBox(height: 12),
-                      for (var i = 0; i < _phoneControllers.length; i++)
+                      for (final controller in _phoneControllers)
                         Padding(
-                          key: ObjectKey(_phoneControllers[i]),
+                          key: ObjectKey(controller),
                           padding: const EdgeInsets.only(bottom: 12),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
                                 child: TextFormField(
-                                  controller: _phoneControllers[i],
+                                  controller: controller,
                                   enabled: !_saving,
                                   keyboardType: TextInputType.phone,
                                   textInputAction: TextInputAction.next,
@@ -531,17 +533,16 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
                                     ),
                                   ],
                                   decoration: InputDecoration(
-                                    labelText: 'Telefono ${i + 1}',
+                                    labelText:
+                                        'Telefono ${_phoneControllers.indexOf(controller) + 1}',
                                     hintText: '8888-8888',
                                     prefixIcon: const Icon(
                                       Icons.phone_outlined,
                                     ),
                                     border: const OutlineInputBorder(),
                                   ),
-                                  validator: (value) => _validatePhone(
-                                    value,
-                                    _phoneControllers[i],
-                                  ),
+                                  validator: (value) =>
+                                      _validatePhone(value, controller),
                                 ),
                               ),
                               if (_phoneControllers.length > 1)
@@ -549,7 +550,7 @@ class _ExpedienteFormScreenState extends State<ExpedienteFormScreen> {
                                   tooltip: 'Quitar telefono',
                                   onPressed: _saving
                                       ? null
-                                      : () => _removePhone(i),
+                                      : () => _removePhone(controller),
                                   icon: const Icon(Icons.delete_outline),
                                 ),
                             ],

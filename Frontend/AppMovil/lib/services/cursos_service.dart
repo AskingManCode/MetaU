@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import '../models/auth_session.dart';
 import '../models/curso_records.dart';
 import '../models/dashboard_records.dart';
-import '../models/notas_records.dart';
 import 'gateway_client.dart';
 
 class CoursesLoadResult {
@@ -37,9 +36,6 @@ class CoursesService {
   static const _cursoRoute = 'gateway/academic/curso';
   static const _profesorRoute = 'gateway/academic/profesor';
   static const _matriculaRoute = 'gateway/enrollment/matricula';
-  static const _expedienteRoute = 'gateway/enrollment/expediente';
-  static const _notasRoute = 'gateway/grades/notas';
-  static const _historialRoute = 'gateway/grades/historial';
   static const _bitacoraRoute = 'gateway/admin/bitacora';
 
   static String describeError(Object error) {
@@ -67,58 +63,6 @@ class CoursesService {
       courses: courses,
       auditWarning: warning,
     );
-  }
-
-  Future<CourseGrades> loadGrades(CourseEnrollment course) async {
-    final identification = await _loadIdentification();
-    final responses = await Future.wait([
-      _gatewayClient.getAuthenticated(
-        '$_notasRoute/obtenerdesglose',
-        queryParameters: {'grupoCode': course.groupId},
-      ),
-      _gatewayClient.getAuthenticated(
-        '$_notasRoute/obtenernotas',
-        queryParameters: {
-          'identificacion': identification,
-          'grupoCode': course.groupId,
-        },
-      ),
-    ]);
-
-    return CourseGrades.fromJson(
-      breakdown: _decodeArray(responses[0], expectedStatusCode: 200),
-      grades: _decodeArray(responses[1], expectedStatusCode: 200),
-    );
-  }
-
-  Future<List<HistoryEntry>> loadHistory() async {
-    final identification = await _loadIdentification();
-
-    final expedienteResponse = await _gatewayClient.getAuthenticated(
-      '$_expedienteRoute/$identification',
-    );
-    final expediente = _decodeObject(
-      expedienteResponse,
-      expectedStatusCode: 200,
-    );
-    final type = expediente['tipoIdentificacion'];
-    if (type is! String || type.isEmpty) {
-      throw const FormatException(
-        'El expediente no contiene el tipo de identificacion',
-      );
-    }
-
-    final response = await _gatewayClient.getAuthenticated(
-      _historialRoute,
-      queryParameters: {
-        'tipoIdentificacion': type,
-        'identificacion': identification,
-      },
-    );
-    return _decodeArray(
-      response,
-      expectedStatusCode: 200,
-    ).map(HistoryEntry.fromJson).toList();
   }
 
   Future<void> registerDetailConsult(CourseEnrollment course) async {

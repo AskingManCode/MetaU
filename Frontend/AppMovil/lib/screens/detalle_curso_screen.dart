@@ -4,8 +4,7 @@ import '../core/widgets/meta_u_logo.dart';
 import '../models/curso_records.dart';
 import '../services/cursos_service.dart';
 import '../widgets/page_header.dart';
-import 'historial_academico_screen.dart';
-import 'notas_curso_screen.dart';
+import 'construccion_screen.dart';
 
 class CourseDetailScreen extends StatefulWidget {
   const CourseDetailScreen({
@@ -28,19 +27,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     widget.service.registerDetailConsult(widget.course);
   }
 
-  void _openGrades() {
+  void _openModule(String title, IconData icon) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            CourseGradesScreen(service: widget.service, course: widget.course),
-      ),
-    );
-  }
-
-  void _openHistory() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AcademicHistoryScreen(service: widget.service),
+        builder: (_) => EnConstruccionScreen(title: title, icon: icon),
       ),
     );
   }
@@ -86,12 +76,16 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             runSpacing: 8,
             children: [
               OutlinedButton.icon(
-                onPressed: _openGrades,
+                onPressed: () =>
+                    _openModule('Modulo de notas', Icons.grade_outlined),
                 icon: const Icon(Icons.grade_outlined),
                 label: const Text('Notas'),
               ),
               OutlinedButton.icon(
-                onPressed: _openHistory,
+                onPressed: () => _openModule(
+                  'Modulo de historial academico',
+                  Icons.history_edu_outlined,
+                ),
                 icon: const Icon(Icons.history_edu_outlined),
                 label: const Text('Historial'),
               ),

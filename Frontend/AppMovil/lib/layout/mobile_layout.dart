@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../core/widgets/meta_u_logo.dart';
 import '../screens/home_screen.dart';
-import '../screens/courses_screen.dart';
+import '../screens/cursos_screen.dart';
 import '../screens/enrollment_screen.dart';
 import '../screens/payments_screen.dart';
 import '../screens/profile_screen.dart';
 import '../services/dashboard_service.dart';
 import '../services/matricula_service.dart';
 import '../services/prematricula_service.dart';
+import '../services/cursos_service.dart';
 
 class MobileLayout extends StatefulWidget {
   const MobileLayout({
@@ -16,12 +17,14 @@ class MobileLayout extends StatefulWidget {
     this.dashboardService,
     this.prematriculaService,
     this.matriculaService,
+    this.coursesService,
     this.onLogout,
   });
 
   final DashboardService? dashboardService;
   final PrematriculaService? prematriculaService;
   final MatriculaService? matriculaService;
+  final CoursesService? coursesService;
   final Future<void> Function()? onLogout;
 
   @override
@@ -39,7 +42,7 @@ class _MobileLayoutState extends State<MobileLayout> {
         dashboardService: widget.dashboardService,
         onNavigate: _handleHomeNavigation,
       ),
-      const CoursesScreen(),
+      CoursesScreen(coursesService: widget.coursesService),
       EnrollmentScreen(
         initialTab: _enrollmentTab,
         prematriculaService: widget.prematriculaService,

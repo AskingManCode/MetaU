@@ -7,30 +7,22 @@ import '../screens/enrollment_screen.dart';
 import '../screens/payments_screen.dart';
 import '../screens/profile_screen.dart';
 import '../services/dashboard_service.dart';
-import '../services/matricula_service.dart';
-import '../services/prematricula_service.dart';
-import '../services/cursos_service.dart';
+import '../services/expediente_service.dart';
 
 class MobileLayout extends StatefulWidget {
   const MobileLayout({
     super.key,
     this.dashboardService,
-    this.prematriculaService,
-    this.matriculaService,
-    this.coursesService,
+    this.expedienteService,
     this.onLogout,
   });
 
   final DashboardService? dashboardService;
+  final ExpedienteService? expedienteService;
   final PrematriculaService? prematriculaService;
   final MatriculaService? matriculaService;
   final CoursesService? coursesService;
   final Future<void> Function()? onLogout;
-
-  @override
-  State<MobileLayout> createState() => _MobileLayoutState();
-}
-
 class _MobileLayoutState extends State<MobileLayout> {
   int _selectedIndex = 0;
   int _enrollmentTab = 0;
@@ -49,7 +41,10 @@ class _MobileLayoutState extends State<MobileLayout> {
         matriculaService: widget.matriculaService,
       ),
       const PaymentsScreen(),
-      ProfileScreen(onLogout: widget.onLogout),
+      ProfileScreen(
+        onLogout: widget.onLogout,
+        expedienteService: widget.expedienteService,
+      ),
     ];
 
     return Scaffold(

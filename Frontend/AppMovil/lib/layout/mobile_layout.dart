@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/widgets/meta_u_logo.dart';
 import '../screens/home_screen.dart';
-import '../screens/courses_screen.dart';
+import '../screens/cursos_screen.dart';
 import '../screens/enrollment_screen.dart';
 import '../screens/payments_screen.dart';
 import '../screens/profile_screen.dart';
@@ -19,24 +19,27 @@ class MobileLayout extends StatefulWidget {
 
   final DashboardService? dashboardService;
   final ExpedienteService? expedienteService;
+  final PrematriculaService? prematriculaService;
+  final MatriculaService? matriculaService;
+  final CoursesService? coursesService;
   final Future<void> Function()? onLogout;
-
-  @override
-  State<MobileLayout> createState() => _MobileLayoutState();
-}
-
 class _MobileLayoutState extends State<MobileLayout> {
   int _selectedIndex = 0;
+  int _enrollmentTab = 0;
 
   @override
   Widget build(BuildContext context) {
     final screens = [
       HomeScreen(
         dashboardService: widget.dashboardService,
-        onNavigate: _selectTab,
+        onNavigate: _handleHomeNavigation,
       ),
-      const CoursesScreen(),
-      const EnrollmentScreen(),
+      CoursesScreen(coursesService: widget.coursesService),
+      EnrollmentScreen(
+        initialTab: _enrollmentTab,
+        prematriculaService: widget.prematriculaService,
+        matriculaService: widget.matriculaService,
+      ),
       const PaymentsScreen(),
       ProfileScreen(
         onLogout: widget.onLogout,
@@ -89,6 +92,20 @@ class _MobileLayoutState extends State<MobileLayout> {
   void _selectTab(int index) {
     setState(() {
       _selectedIndex = index;
+    });
+  }
+
+  void _handleHomeNavigation(int target) {
+    if (target == 5) {
+      setState(() {
+        _enrollmentTab = 1;
+        _selectedIndex = 2;
+      });
+      return;
+    }
+    setState(() {
+      _enrollmentTab = 0;
+      _selectedIndex = target;
     });
   }
 }

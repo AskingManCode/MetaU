@@ -10,6 +10,7 @@ import '../services/dashboard_service.dart';
 import '../services/gateway_client.dart';
 import '../services/prematricula_service.dart';
 import '../services/matricula_service.dart';
+import '../services/cursos_service.dart';
 import 'login_screen.dart';
 import '../layout/mobile_layout.dart';
 import '../services/expediente_service.dart';
@@ -183,9 +184,23 @@ class _AuthGateState extends State<AuthGate> {
         gatewayClient: widget.gatewayClient,
         session: session,
       ),
-      expedienteService: ExpedienteService(
-      prematriculaService: PrematriculaService(
+        expedienteService: ExpedienteService(
+        gatewayClient: widget.gatewayClient,
         session: session,
+      ),
+      prematriculaService: PrematriculaService(
+        gatewayClient: widget.gatewayClient,
+        session: session,
+      ),
+      matriculaService: MatriculaService(
+        gatewayClient: widget.gatewayClient,
+        session: session,
+      ),
+            coursesService: CoursesService(
+        gatewayClient: widget.gatewayClient,
+        session: session,
+      ),
+      onLogout: _logout,
     );
   }
 }

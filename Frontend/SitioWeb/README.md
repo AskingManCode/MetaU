@@ -149,7 +149,9 @@ El resultado se generará en la carpeta `dist/`, listo para ser desplegado en se
 | Recurso | Ubicación |
 |---------|-----------|
 | Documentación de la capa Frontend | [../README.md](../README.md) |
+| Aplicación Móvil (Estudiantes) | [../AppMovil/README.md](../AppMovil/README.md) |
 | Documentación general del proyecto | [../../README.md](../../README.md) |
+| API Gateway | [../../Backend/ApiGateway/README.md](../../Backend/ApiGateway/README.md) |
 | Microservicios y endpoints del Backend | [../../Backend/README.md](../../Backend/README.md) |
 | Análisis, diseño y diagramas del sistema | [../../Documentacion/README.md](../../Documentacion/README.md) |
 | Evidencias de pruebas técnicas | [../../Pruebas Tecnicas/README.md](../../Pruebas%20Tecnicas/README.md) |

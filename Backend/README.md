@@ -1,12 +1,13 @@
 # Backend – MetaU
 
-Microservicios del sistema MetaU construidos con **.NET 10** y **ASP.NET Core (Minimal APIs)**.
+API Gateway y microservicios del sistema MetaU construidos con **.NET 10** y **ASP.NET Core (Minimal APIs)**.
 
-Cada microservicio es independiente, tiene su propia base de datos remota en SQL Server y puede desplegarse por separado en el servidor Plesk.
+Cada microservicio es independiente, tiene su propia base de datos remota en SQL Server y puede desplegarse por separado en el servidor Plesk. El componente [ApiGateway/](ApiGateway/) actúa como punto único de entrada perimetral para la App Móvil estudiantil mediante **YARP**.
 
 ## Tecnologías
 
 - .NET 10 + ASP.NET Core (Minimal APIs)
+- YARP (Yet Another Reverse Proxy) para el API Gateway
 - Autenticación y autorización con JWT + Refresh Tokens
 - SQL Server en Plesk
 - Entity Framework Core y Dapper (según el servicio)
@@ -22,10 +23,11 @@ dotnet restore Microservicios.slnx
 dotnet build Microservicios.slnx
 ```
 
-## Microservicios
+## Gateway y Microservicios
 
 | Carpeta | Endpoint base | Descripción |
 |---------|---------------|-------------|
+| [ApiGateway/](ApiGateway/) | `/gateway` | Punto único de entrada (Reverse Proxy YARP), enrutamiento perimetral, CORS y autenticación centralizada (JWT) |
 | [MicroservicioLogin/](MicroservicioLogin/) | `/login` | Autenticación, generación y validación de JWT, refresh tokens |
 | [MicroservicioUsuarios/](MicroservicioUsuarios/) | `/usuario` | Administración de usuarios del sistema |
 | [MicroservicioRoles/](MicroservicioRoles/) | `/rol` | Roles y permisos |
@@ -65,10 +67,11 @@ Variables comunes que suelen requerirse:
 
 ## Ejecución local
 
-Ejemplo con el microservicio de Login:
+Ejemplo con el microservicio de Login o el API Gateway:
 
 ```bash
 dotnet run --project MicroservicioLogin/MicroservicioLogin.csproj
+dotnet run --project ApiGateway/ApiGateway.csproj
 ```
 
 Se recomienda revisar el `README.md` de cada carpeta `Microservicio*` para endpoints específicos, ejemplos de requests y detalles de configuración.
@@ -93,7 +96,8 @@ MicroservicioNombre/
 | Recurso | Ubicación |
 |---------|-----------|
 | Documentación general del proyecto | [../README.md](../README.md) |
-| Sitio Web Administrativo (Frontend) | [../Frontend/README.md](../Frontend/README.md) · [Acceso en producción](https://tiusr20pl.cuc-carrera-ti.ac.cr/WebsiteAdministrativo_MetaU) |
+| Documentación del API Gateway | [ApiGateway/README.md](ApiGateway/README.md) |
+| Frontend (Sitio Web Administrativo y App Móvil) | [../Frontend/README.md](../Frontend/README.md) · [Sitio Web](https://tiusr20pl.cuc-carrera-ti.ac.cr/WebsiteAdministrativo_MetaU) · [App Móvil](../Frontend/AppMovil/README.md) |
 | Análisis, diseño y diagramas | [../Documentacion/](../Documentacion/) (ver [README](../Documentacion/README.md)) |
 | Diagramas de clases por microservicio | [../Documentacion/Diagramas Generales/Clases/Microservicios/](../Documentacion/Diagramas%20Generales/Clases/Microservicios/) |
 | Scripts SQL de las bases de datos | [../Scripts SQL/](../Scripts%20SQL/) (ver [README](../Scripts%20SQL/README.md)) |
@@ -101,8 +105,8 @@ MicroservicioNombre/
 
 ## Despliegue
 
-Los microservicios se despliegan de forma individual en el servidor Plesk.  
-Cada uno requiere:
+El API Gateway y los 22 microservicios se despliegan de forma individual en el servidor Plesk.  
+Cada componente requiere:
 
 - Configuración de variables de entorno
 - Cadena de conexión a su base de datos

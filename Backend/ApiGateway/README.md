@@ -203,11 +203,15 @@ Para ejecutarlo dentro de la solución completa, está incorporado en `Microserv
 
 ---
 
-## Diagrama de casos de uso
+## Diagramas y documentación relacionada
 
-El diagrama de casos de uso del API Gateway se encuentra disponible en:
-
-`Documentacion/Diagramas Generales/Casos de Uso/Diagrama_Casos_Uso_APIGateway.drawio.png`
+| Recurso | Ubicación |
+|---------|-----------|
+| Diagrama de Casos de Uso del API Gateway | [Diagrama_Casos_Uso_APIGateway.drawio.png](../../Documentacion/Diagramas%20Generales/Casos%20de%20Uso/Diagrama_Casos_Uso_APIGateway.drawio.png) |
+| Diagrama de Arquitectura del API Gateway | [Diagrama_Arquitectura_APIGateway.png](../../Documentacion/Diagramas%20Generales/Diagrama_Arquitectura_APIGateway.png) |
+| Documentación del Backend | [../README.md](../README.md) |
+| Aplicación Móvil MetaU | [../../Frontend/AppMovil/README.md](../../Frontend/AppMovil/README.md) |
+| Documentación general del proyecto | [../../README.md](../../README.md) |
 
 ---
 

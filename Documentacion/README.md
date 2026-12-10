@@ -19,8 +19,9 @@ La carpeta [Diagramas Generales/](Diagramas%20Generales/) contiene los diagramas
 | Carpeta / Archivo | Contenido |
 |-------------------|-----------|
 | [Diagrama de Arquitectura de MetaU.png](Diagramas%20Generales/Diagrama%20de%20Arquitectura%20de%20MetaU.png) | Vista general de la arquitectura |
+| [Diagrama_Arquitectura_APIGateway.png](Diagramas%20Generales/Diagrama_Arquitectura_APIGateway.png) | Arquitectura del API Gateway (YARP + validación JWT) ([fuente .drawio](Diagramas%20Generales/Diagrama_Arquitectura_APIGateway.drawio)) |
 | [Bases de Datos/](Diagramas%20Generales/Bases%20de%20Datos/) | Diagramas entidad-relación de las bases de datos |
-| [Casos de Uso/](Diagramas%20Generales/Casos%20de%20Uso/) | Diagramas de contexto y casos de uso por microservicio |
+| [Casos de Uso/](Diagramas%20Generales/Casos%20de%20Uso/) | Diagramas de contexto, 22 microservicios, [Sitio Web Administrativo](Diagramas%20Generales/Casos%20de%20Uso/Diagrama_Casos_de_Uso_Administrador.drawio.png), [API Gateway](Diagramas%20Generales/Casos%20de%20Uso/Diagrama_Casos_Uso_APIGateway.drawio.png) y [App Móvil](Diagramas%20Generales/Casos%20de%20Uso/Diagrama_Casos_Uso_AppMovil.drawio.png) |
 | [Clases/](Diagramas%20Generales/Clases/) | Diagramas de clases |
 
 ### Organización de Clases
@@ -28,8 +29,8 @@ La carpeta [Diagramas Generales/](Diagramas%20Generales/) contiene los diagramas
 Dentro de [Diagramas Generales/Clases/](Diagramas%20Generales/Clases/) se encuentran:
 
 - `Microservicios/` — diagramas de clases de cada microservicio
-- `Website/` — diagramas relacionados con la aplicación web
-- `App Movil/` — diagramas relacionados con la aplicación móvil
+- `Website/` — [Diagrama de clases del Sitio Web Administrativo](Diagramas%20Generales/Clases/Website/DiagramaClases_SitioWeb_Administrativo.drawio.png)
+- `App Movil/` — [Diagrama de clases de la App Móvil](Diagramas%20Generales/Clases/App%20Movil/DiagramaClases_AppMovil.drawio.png)
 
 ## Relación con el resto del proyecto
 
@@ -37,10 +38,11 @@ Dentro de [Diagramas Generales/Clases/](Diagramas%20Generales/Clases/) se encuen
 |---------|-----------|
 | Documentación general del proyecto | [../README.md](../README.md) |
 | Detalle de microservicios | [../Backend/README.md](../Backend/README.md) |
+| Documentación del API Gateway | [../Backend/ApiGateway/README.md](../Backend/ApiGateway/README.md) |
 | Scripts SQL y diagramas ER por base de datos | [../Scripts SQL/README.md](../Scripts%20SQL/README.md) |
 | Evidencia de pruebas técnicas | [../Pruebas Tecnicas/README.md](../Pruebas%20Tecnicas/README.md) |
-| Frontend y Sitio Web Administrativo | [../Frontend/README.md](../Frontend/README.md) (ver [SitioWeb](../Frontend/SitioWeb/README.md)) |
+| Frontend (Sitio Web Administrativo y App Móvil) | [../Frontend/README.md](../Frontend/README.md) · [SitioWeb](../Frontend/SitioWeb/README.md) · [AppMovil](../Frontend/AppMovil/README.md) |
 
 ---
 
-Los documentos y diagramas se actualizan conforme avanza el desarrollo. Algunos archivos corresponden a sprints específicos y pueden tener versiones posteriores.
+La documentación y los diagramas reflejan el cierre consolidado de los tres sprints del proyecto (Backend, Sitio Web Administrativo, API Gateway y App Móvil).
